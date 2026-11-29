@@ -1,0 +1,26 @@
+name: Verify Ops Notifications
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test notification guards and routing
+        run: node --test scripts/ops/mobile-build.test.mjs
+      - name: Verify fixed production Ops templates without building
+        run: node scripts/ops/mobile-build.mjs --verify
+        env:
+          APP_ENV: production
+          BUILD_PROFILE: production
+          OPS_SLACK_BOT_TOKEN: ${{ secrets.OPS_SLACK_BOT_TOKEN }}
